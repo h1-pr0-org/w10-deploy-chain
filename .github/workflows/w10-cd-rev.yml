@@ -1,0 +1,18 @@
+name: w10-cd-rev
+on: deployment
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.event.deployment.task == 'w10-deploy-rev'
+    runs-on: ubuntu-latest
+    environment: w10-rev             # required reviewer: hackerone-pr0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          persist-credentials: false
+      - name: deploy
+        env:
+          DEPLOY_KEY: ${{ secrets.W10_SECRET }}
+        run: bash ./deploy.sh
